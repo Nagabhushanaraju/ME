@@ -93,8 +93,8 @@ export function useFormHandler<T extends Record<string, any>>({
 
     if (!result.success) {
       const newErrors: Record<string, string> = {}
-      result.error.errors.forEach((error) => {
-        const path = error.path[0] as string
+      result.error.issues.forEach((error) => {
+        const path = String(error.path[0])
         newErrors[path] = error.message
       })
 

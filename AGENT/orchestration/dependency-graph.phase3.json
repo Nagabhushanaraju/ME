@@ -1,0 +1,156 @@
+{
+  "graphVersion": 1,
+  "scope": "phase3.hologram-face",
+  "source": "NEXT-STEPS.md (Phase 3)",
+  "nodes": [
+    {
+      "id": "ph3.deps.scaffold",
+      "title": "Install MediaPipe + scaffold lib/hologram",
+      "dependsOn": [],
+      "locks": [
+        "feature:ph3.deps.scaffold",
+        "config:package.json",
+        "file:package-lock.json",
+        "dir:lib/hologram"
+      ],
+      "acceptance": [
+        "@mediapipe/selfie added as dependency",
+        "lib/hologram/ folder exists"
+      ]
+    },
+    {
+      "id": "ph3.hologram.types",
+      "title": "Create types.ts + index.ts (barrel)",
+      "dependsOn": ["ph3.deps.scaffold"],
+      "locks": [
+        "feature:ph3.hologram.types",
+        "file:lib/hologram/types.ts",
+        "file:lib/hologram/index.ts"
+      ],
+      "acceptance": [
+        "Landmark interface (x,y,z)",
+        "FaceDetectionResult + CameraConfig types"
+      ]
+    },
+    {
+      "id": "ph3.hologram.regions",
+      "title": "Define landmark index groups (outline/eyes/nose/mouth/ears)",
+      "dependsOn": ["ph3.hologram.types"],
+      "locks": [
+        "feature:ph3.hologram.regions",
+        "file:lib/hologram/regions.ts"
+      ],
+      "acceptance": [
+        "Region landmark IDs match NEXT-STEPS.md",
+        "Exported constants usable by converter"
+      ]
+    },
+    {
+      "id": "ph3.hologram.smoothing",
+      "title": "Add smoothing helpers (Catmull-Rom / Bezier helpers)",
+      "dependsOn": ["ph3.hologram.types"],
+      "locks": [
+        "feature:ph3.hologram.smoothing",
+        "file:lib/hologram/smoothing.ts"
+      ],
+      "acceptance": [
+        "Deterministic helpers for smoothing paths",
+        "No hardcoded geometry constants beyond algorithmic params"
+      ]
+    },
+    {
+      "id": "ph3.hologram.face-detector",
+      "title": "Implement face-detector.ts (getUserMedia + 468 landmarks)",
+      "dependsOn": ["ph3.deps.scaffold", "ph3.hologram.types"],
+      "locks": [
+        "feature:ph3.hologram.face-detector",
+        "file:lib/hologram/face-detector.ts"
+      ],
+      "acceptance": [
+        "Camera permission handled",
+        "468 landmarks extracted",
+        "No console errors",
+        "30+ FPS target",
+        "Detection latency < 100ms target"
+      ]
+    },
+    {
+      "id": "ph3.hologram.landmark-converter",
+      "title": "Implement landmark-converter.ts (landmarks → GeometricShape[])",
+      "dependsOn": [
+        "ph3.hologram.types",
+        "ph3.hologram.regions",
+        "ph3.hologram.smoothing"
+      ],
+      "locks": [
+        "feature:ph3.hologram.landmark-converter",
+        "file:lib/hologram/landmark-converter.ts"
+      ],
+      "acceptance": [
+        "Outputs shapes for outline/eyes/nose/mouth/ears",
+        "No hardcoded values (derived from landmarks)",
+        "Testable with static landmark data"
+      ]
+    },
+    {
+      "id": "ph3.hologram.shape-renderer",
+      "title": "Create shape-renderer.tsx (SVG renders GeometricShape[])",
+      "dependsOn": ["ph3.hologram.types", "ph3.hologram.landmark-converter"],
+      "locks": [
+        "feature:ph3.hologram.shape-renderer",
+        "file:lib/hologram/shape-renderer.tsx"
+      ],
+      "acceptance": [
+        "SVG canvas renders shapes",
+        "Stable re-rendering without flicker"
+      ]
+    },
+    {
+      "id": "ph3.hologram.animation-loop",
+      "title": "Add animation loop utilities (requestAnimationFrame + debounce)",
+      "dependsOn": ["ph3.hologram.types", "ph3.hologram.landmark-converter"],
+      "locks": [
+        "feature:ph3.hologram.animation-loop",
+        "file:lib/hologram/animation.ts"
+      ],
+      "acceptance": [
+        "Frame loop utilities avoid memory leaks",
+        "Landmark updates throttled (≈33ms)"
+      ]
+    },
+    {
+      "id": "ph3.hologram.controls",
+      "title": "Implement controls.tsx (rotate/zoom/pan + presets + reset)",
+      "dependsOn": ["ph3.hologram.shape-renderer"],
+      "locks": [
+        "feature:ph3.hologram.controls",
+        "file:lib/hologram/controls.tsx"
+      ],
+      "acceptance": [
+        "Rotation/zoom/pan clamped to spec",
+        "Touch gestures supported",
+        "Preset views + reset"
+      ]
+    },
+    {
+      "id": "ph3.hologram.demo-page",
+      "title": "Add /hologram-face demo page for validation",
+      "dependsOn": [
+        "ph3.hologram.face-detector",
+        "ph3.hologram.shape-renderer",
+        "ph3.hologram.animation-loop",
+        "ph3.hologram.controls"
+      ],
+      "locks": [
+        "feature:ph3.hologram.demo-page",
+        "dir:app/hologram-face",
+        "file:app/hologram-face/page.tsx"
+      ],
+      "acceptance": [
+        "Page renders real-time hologram face",
+        "No runtime errors",
+        "Performance acceptable on desktop"
+      ]
+    }
+  ]
+}

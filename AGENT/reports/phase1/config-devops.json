@@ -1,0 +1,129 @@
+{
+  "agent": "config-devops",
+  "scripts": [
+    {
+      "name": "dev",
+      "command": "next dev"
+    },
+    {
+      "name": "build",
+      "command": "next build"
+    },
+    {
+      "name": "start",
+      "command": "next start"
+    },
+    {
+      "name": "lint",
+      "command": "next lint"
+    },
+    {
+      "name": "type-check (referenced in CI but not defined)",
+      "command": "MISSING"
+    },
+    {
+      "name": "test:coverage (referenced in CI but not defined)",
+      "command": "MISSING"
+    }
+  ],
+  "buildAndRuntime": [
+    {
+      "area": "build",
+      "notes": "Next.js 14.2.25 with SWC minification enabled (swcMinify: true). Builds to .next directory.",
+      "keyFiles": [
+        "ME/next.config.mjs",
+        "ME/tsconfig.json"
+      ]
+    },
+    {
+      "area": "runtime",
+      "notes": "Node.js runtime via Next.js server. React 18.3.1. Security headers configured: X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Referrer-Policy.",
+      "keyFiles": [
+        "ME/middleware.ts",
+        "ME/next.config.mjs"
+      ]
+    },
+    {
+      "area": "deploy",
+      "notes": "Vercel deployment via GitHub Actions. Auto-deploy on push to main/develop branches. Requires VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID secrets.",
+      "keyFiles": [
+        "ME/.github/workflows/build.yml"
+      ]
+    },
+    {
+      "area": "performance",
+      "notes": "Image optimization: AVIF and WebP formats. Path alias @ for cleaner imports. Strict TypeScript (ES2017 target). Custom Tailwind animations (float, shimmer, gradient, pulse-glow).",
+      "keyFiles": [
+        "ME/tailwind.config.ts",
+        "ME/tsconfig.json"
+      ]
+    }
+  ],
+  "testing": [
+    {
+      "tool": "Jest",
+      "config": "ME/jest.config.js",
+      "notes": "Unit tests in tests/unit/. Environment: jsdom. Setup file: jest.setup.js. Mocks: next/router, next/image, window.matchMedia. Coverage collected from app/, components/, lib/. Test pattern: **/__tests__/** or *.spec.ts/tsx, *.test.ts/tsx. Missing: coverage thresholds."
+    },
+    {
+      "tool": "Playwright",
+      "config": "ME/playwright.config.ts",
+      "notes": "E2E tests in tests/e2e/. Multi-browser: chromium, firefox, webkit, Mobile Chrome (Pixel 5), Mobile Safari (iPhone 12). parallel=true, retries=2 on CI. Reporter: HTML. Base URL: http://localhost:3000. CI mode: workers=1."
+    },
+    {
+      "tool": "Lighthouse CI",
+      "config": "ME/.github/workflows/build.yml",
+      "notes": "Runs in CI on build, checks performance metrics. Uploads artifacts to temporary public storage."
+    },
+    {
+      "tool": "Accessibility (axe)",
+      "config": "ME/.github/workflows/build.yml",
+      "notes": "Automated accessibility checks configured in CI workflow (partial, truncated in build.yml)."
+    }
+  ],
+  "env": {
+    "filesFound": [
+      "ME/.env.example"
+    ],
+    "variablesReferenced": [
+      "ANTHROPIC_API_KEY",
+      "RESEND_API_KEY",
+      "RESEND_FROM_EMAIL",
+      "ADMIN_USERNAME",
+      "ADMIN_PASSWORD",
+      "ADMIN_EMAIL",
+      "ADMIN_SECRET",
+      "FORM_RATE_LIMIT",
+      "FORM_RATE_LIMIT_WINDOW",
+      "FORM_SPAM_SCORE_THRESHOLD",
+      "NEXT_PUBLIC_FORM_ACTION_URL",
+      "NEXT_PUBLIC_ANALYTICS_ENABLED",
+      "NEXT_PUBLIC_SITE_URL",
+      "NODE_ENV",
+      "CI"
+    ],
+    "notes": "No .env.local in repo (not committed). Admin auth, form rate-limiting, email (Resend), AI (Anthropic), analytics configured. NEXT_PUBLIC_SITE_URL defaults to http://localhost:3000 in next.config.mjs if not set."
+  },
+  "deployment": {
+    "target": "Vercel",
+    "notes": "GitHub Actions workflow triggers build/test/deploy on push to main/develop. Requires pre-commit environment vars (Resend, Anthropic keys). Vercel auto-scales, handles Node.js runtime. Production builds include Lighthouse CI and accessibility checks."
+  },
+  "risksOrGaps": [
+    "Missing npm scripts: 'type-check' and 'test:coverage' referenced in CI but not defined in package.json—builds will fail in CI.",
+    "Jest config has no coverage thresholds; coverage reports generated but not enforced.",
+    "No pre-commit hooks (husky) defined; commitlint config present but not wired to git hooks.",
+    "Test files minimal: only performance.test.ts and contact-form.spec.ts; coverage of app/api routes and lib/actions possibly incomplete.",
+    "Playwright tests not integrated into main CI workflow; E2E flakiness risk (no retry strategy for E2E in workflow observed).",
+    "Environment variables not validated at build-time; missing keys will fail at runtime.",
+    ".env.example requires manual setup; no bootstrap script to copy .env.example → .env.local."
+  ],
+  "quickWins": [
+    "Add missing scripts to package.json: 'type-check': 'tsc --noEmit' and 'test:coverage': 'jest --coverage --silent'",
+    "Configure Jest coverage thresholds in jest.config.js: branches: 70%, functions: 80%, lines: 80%, statements: 80%",
+    "Install husky and wire commitlint: 'npx husky install && npx husky add .husky/commit-msg 'npx --no -- commitlint --edit'\"",
+    "Add E2E tests to GitHub Actions workflow as separate job (after lint/unit tests pass)",
+    "Create setup script (scripts/bootstrap.sh or npm script) to copy .env.example → .env.local for local dev",
+    "Add GitHub Action secret docs to CONTRIBUTING.md: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID required for auto-deploy",
+    "Consider adding GitHub status checks for Lighthouse scores and accessibility audits to block low-quality merges"
+  ]
+}

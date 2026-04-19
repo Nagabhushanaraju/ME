@@ -1,0 +1,99 @@
+{
+  "domain": "api-business",
+  "generatedAt": "2026-04-20",
+  "apiRoutes": [
+    {
+      "path": "/api/inquiries",
+      "methods": ["POST", "GET"],
+      "file": "ME/app/api/inquiries/route.ts",
+      "auth": {
+        "POST": "none",
+        "GET": "admin cookie via isRequestAuthorized()"
+      },
+      "notes": "POST validates required fields and stores inquiry in data/inquiries.json; GET returns all inquiries if authorized."
+    },
+    {
+      "path": "/api/admin/login",
+      "methods": ["POST"],
+      "file": "ME/app/api/admin/login/route.ts",
+      "auth": {
+        "POST": "credentials validated against ADMIN_USERNAME/ADMIN_PASSWORD"
+      },
+      "notes": "Sets httpOnly cookie portfolio_admin_session; TTL 12h."
+    },
+    {
+      "path": "/api/admin/logout",
+      "methods": ["POST"],
+      "file": "ME/app/api/admin/logout/route.ts",
+      "auth": {
+        "POST": "none"
+      },
+      "notes": "Clears auth cookie by setting maxAge=0."
+    },
+    {
+      "path": "/api/admin/portfolio",
+      "methods": ["GET", "PUT"],
+      "file": "ME/app/api/admin/portfolio/route.ts",
+      "auth": {
+        "GET": "admin cookie via isRequestAuthorized()",
+        "PUT": "admin cookie via isRequestAuthorized()"
+      },
+      "notes": "GET returns portfolio data; PUT persists portfolio JSON with updatedAt timestamp."
+    },
+    {
+      "path": "/api/public/portfolio",
+      "methods": ["GET"],
+      "file": "ME/app/api/public/portfolio/route.ts",
+      "auth": {
+        "GET": "none"
+      },
+      "notes": "Public read of portfolio data (server-side file read)."
+    },
+    {
+      "path": "/api/resume/generate",
+      "methods": ["POST", "GET"],
+      "file": "ME/app/api/resume/generate/route.ts",
+      "auth": {
+        "POST": "none",
+        "GET": "none"
+      },
+      "notes": "POST calls Claude (via ME/lib/aiAgent.ts) to analyze portfolio and returns LaTeX + optional cold email draft; GET returns available template styles."
+    }
+  ],
+  "authnAuthz": {
+    "scheme": "Custom HMAC-SHA256 signed session token in httpOnly cookies",
+    "cookieName": "portfolio_admin_session",
+    "ttlHours": 12,
+    "coreFile": "ME/lib/auth.ts",
+    "envVars": ["ADMIN_SECRET", "ADMIN_USERNAME", "ADMIN_PASSWORD"]
+  },
+  "businessLogicModules": [
+    {
+      "module": "ME/lib/aiAgent.ts",
+      "purpose": "Central Claude integration for resume analysis, LaTeX generation, cold-email drafting, and tailoring."
+    },
+    {
+      "module": "ME/lib/portfolio-store.ts",
+      "purpose": "File-based persistence for portfolio + inquiries JSON."
+    },
+    {
+      "module": "ME/lib/actions/send-contact-email.ts",
+      "purpose": "Server action for contact form; sends email via Resend SDK."
+    }
+  ],
+  "integrations": {
+    "anthropic": {
+      "sdk": "@anthropic-ai/sdk",
+      "env": ["ANTHROPIC_API_KEY"],
+      "usedIn": "ME/lib/aiAgent.ts"
+    },
+    "resend": {
+      "sdk": "resend",
+      "env": ["RESEND_API_KEY", "RESEND_FROM_EMAIL", "ADMIN_EMAIL"],
+      "usedIn": "ME/lib/actions/send-contact-email.ts"
+    }
+  },
+  "knownGaps": [
+    "Directory ME/app/api/email/send exists but currently has no route.ts (no /api/email/send endpoint implemented)."
+  ]
+}

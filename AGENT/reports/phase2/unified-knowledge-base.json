@@ -1,0 +1,114 @@
+{
+  "domain": "unified-knowledge-base",
+  "generatedAt": "2026-04-20",
+  "sources": {
+    "phase1Reports": {
+      "architecture": "ME/AGENT/reports/phase1/architecture-deps.json",
+      "dataLayer": "ME/AGENT/reports/phase1/data-layer.json",
+      "apiBusiness": "ME/AGENT/reports/phase1/api-business.json",
+      "frontendUi": "ME/AGENT/reports/phase1/frontend-ui.json",
+      "configDevops": "ME/AGENT/reports/phase1/config-devops.json"
+    },
+    "docs": [
+      "prd.md",
+      "CONTEXT.md",
+      "NEXT-STEPS.md",
+      "PHASE2-COMPLETE.md",
+      "PHASE2-ANIMATIONS.md",
+      "SESSION-SUMMARY.md",
+      "README-DOCUMENTATION.md",
+      "aimemory.md",
+      "design.md",
+      "spcl-unique-design.md",
+      "ME/STAGE3_ARCHITECTURE.md",
+      "ME/AGENT/soul.md",
+      "ME/AGENT/skill.md"
+    ]
+  },
+  "productStatusFromDocs": {
+    "overallProgress": "57.1% (12/21 tasks)",
+    "phases": {
+      "phase1_foundation": "complete",
+      "phase2_premiumAnimations": "complete",
+      "phase3_hologramFace": "in-progress",
+      "phase4_themeVariants": "pending",
+      "phase5_aiResumeGenerator": "pending",
+      "phase6_polishTesting": "pending",
+      "phase7_deploy": "pending"
+    },
+    "currentFocus": "Phase 3 hologram face (MediaPipe face mesh -> geometric reconstruction)"
+  },
+  "coreRequirements": {
+    "animationCoverage": [
+      "glass",
+      "bubble",
+      "scroll",
+      "background (reactive)",
+      "paging (multi-page portfolio)",
+      "popup",
+      "dynamic",
+      "liquid glass",
+      "minimalistic",
+      "skeuomorphism",
+      "touch",
+      "3D face / hologram"
+    ],
+    "aiResumeGenerator": {
+      "goal": "Company enters requirements -> generate tailored LaTeX resume and cold email draft.",
+      "constraints": [
+        "All Claude calls must go through ME/lib/aiAgent.ts",
+        "Validate and safely parse JSON from model responses",
+        "Do not pass raw model output directly to UI"
+      ]
+    },
+    "themeSystem": {
+      "current": "3 modes (light/medium/dark)",
+      "target": "Multiple variants per mode (e.g., 5 light, 2 medium, 1+ dark) selectable via a 3-dot menu with a tree-like navigator",
+      "persistence": "localStorage"
+    },
+    "performance": {
+      "fpsTarget": "60 FPS for animations",
+      "lighthouseTarget": ">= 90 performance; 100 accessibility/best-practices/SEO",
+      "reducedMotion": "Respect prefers-reduced-motion"
+    }
+  },
+  "implementationFacts": {
+    "stack": {
+      "framework": "Next.js App Router",
+      "ui": "React + Tailwind + Framer Motion",
+      "icons": "lucide-react",
+      "validation": "zod",
+      "email": "resend",
+      "ai": "Anthropic Claude via @anthropic-ai/sdk"
+    },
+    "persistence": {
+      "type": "JSON files",
+      "module": "ME/lib/portfolio-store.ts",
+      "notes": "Good for single-instance demos; not concurrency-safe."
+    },
+    "api": {
+      "count": 6,
+      "root": "ME/app/api",
+      "auth": "Cookie-based HMAC token (ME/lib/auth.ts)"
+    }
+  },
+  "gapsAndRisks": [
+    "CI workflow expects npm scripts type-check and test:coverage which are missing from ME/package.json.",
+    "Test tooling config exists (Jest/Playwright) but related packages are not declared in ME/package.json.",
+    ".env.example is incomplete vs code usage (missing ANTHROPIC_API_KEY, RESEND_API_KEY, RESEND_FROM_EMAIL) and contains vars not referenced in code.",
+    "Contact form rate limiting uses a hardcoded IP (127.0.0.1) and hardcoded limits (RATE_LIMIT/RATE_LIMIT_WINDOW).",
+    "ME/app/api/email/send directory exists but no endpoint implemented.",
+    "File-based JSON storage may be overwritten under concurrent access; consider a DB if scaling beyond single instance.",
+    "ME/package-lock.json contains an npm deprecation note for next@14.2.25; review Next.js security advisory and upgrade if needed."
+  ],
+  "recommendedNextActions": [
+    "Phase 3: Implement MediaPipe face mesh pipeline under ME/lib/hologram/ as described in NEXT-STEPS.md (face-detector -> landmark-converter -> renderer -> controls).",
+    "Align CI with package.json: add type-check/test scripts and required devDependencies, or simplify workflow to match current scripts.",
+    "Update .env.example to match actual env usage (Anthropic + Resend vars) and remove unused vars if not planned.",
+    "Fix getClientIP() in ME/lib/actions/send-contact-email.ts to use request headers (x-forwarded-for) when available."
+  ],
+  "phase3DependencyGraphNote": {
+    "providedPrompt": "The Phase 3 dependency graph section in the user prompt is truncated/duplicated.",
+    "repoDocsAlternative": "NEXT-STEPS.md contains a concrete ordering for Phase 3 (MediaPipe setup -> landmark conversion -> animation renderer -> interactive controls)."
+  }
+}

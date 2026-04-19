@@ -1,0 +1,222 @@
+{
+  "agent": "api-business-logic",
+  "endpoints": [
+    {
+      "route": "/api/admin/login",
+      "methods": [
+        "POST"
+      ],
+      "auth": "public",
+      "handler": "app/api/admin/login/route.ts",
+      "notes": "Validates ADMIN_USERNAME + ADMIN_PASSWORD from env, creates HMAC-signed session token, sets httpOnly cookie (12h TTL)"
+    },
+    {
+      "route": "/api/admin/logout",
+      "methods": [
+        "POST"
+      ],
+      "auth": "public",
+      "handler": "app/api/admin/logout/route.ts",
+      "notes": "Clears portfolio_admin_session cookie by setting maxAge=0"
+    },
+    {
+      "route": "/api/admin/portfolio",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "auth": "protected",
+      "handler": "app/api/admin/portfolio/route.ts",
+      "notes": "GET reads portfolio from /data/portfolio.json, PUT updates portfolio data. Both check isRequestAuthorized()"
+    },
+    {
+      "route": "/api/inquiries",
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "auth": "mixed",
+      "handler": "app/api/inquiries/route.ts",
+      "notes": "POST is public - saves inquiry (name, contact, companyName, purpose). GET is protected - lists all inquiries from /data/inquiries.json"
+    },
+    {
+      "route": "/api/public/portfolio",
+      "methods": [
+        "GET"
+      ],
+      "auth": "public",
+      "handler": "app/api/public/portfolio/route.ts",
+      "notes": "Reads portfolio data from /data/portfolio.json - no auth required"
+    },
+    {
+      "route": "/api/resume/generate",
+      "methods": [
+        "POST",
+        "GET"
+      ],
+      "auth": "public",
+      "handler": "app/api/resume/generate/route.ts",
+      "notes": "POST analyzes portfolio with Claude, generates LaTeX resume + optional cold email. GET returns available templates (modern/minimal/creative)"
+    }
+  ],
+  "businessLogic": [
+    {
+      "name": "getPortfolioData",
+      "path": "lib/portfolio-store.ts",
+      "usedBy": [
+        "/api/admin/portfolio (GET)",
+        "/api/public/portfolio (GET)",
+        "/api/resume/generate (POST)"
+      ]
+    },
+    {
+      "name": "savePortfolioData",
+      "path": "lib/portfolio-store.ts",
+      "usedBy": [
+        "/api/admin/portfolio (PUT)"
+      ]
+    },
+    {
+      "name": "saveInquiry",
+      "path": "lib/portfolio-store.ts",
+      "usedBy": [
+        "/api/inquiries (POST)"
+      ]
+    },
+    {
+      "name": "listInquiries",
+      "path": "lib/portfolio-store.ts",
+      "usedBy": [
+        "/api/inquiries (GET)"
+      ]
+    },
+    {
+      "name": "analyzePortfolioWithClaude",
+      "path": "lib/aiAgent.ts",
+      "usedBy": [
+        "/api/resume/generate (POST)"
+      ]
+    },
+    {
+      "name": "generateLatexResumeContent",
+      "path": "lib/aiAgent.ts",
+      "usedBy": [
+        "/api/resume/generate (POST)"
+      ]
+    },
+    {
+      "name": "generateColdEmailDraft",
+      "path": "lib/aiAgent.ts",
+      "usedBy": [
+        "/api/resume/generate (POST) - conditional on companyName"
+      ]
+    },
+    {
+      "name": "generateTailoredResume",
+      "path": "lib/aiAgent.ts",
+      "usedBy": [
+        "Internal utility - not currently used by any endpoint"
+      ]
+    },
+    {
+      "name": "sendContactEmail",
+      "path": "lib/actions/send-contact-email.ts",
+      "usedBy": [
+        "components/sections/contact-section.tsx (Server Action)"
+      ]
+    },
+    {
+      "name": "contactFormSchema",
+      "path": "lib/forms/contact-schema.ts",
+      "usedBy": [
+        "lib/actions/send-contact-email.ts",
+        "components/sections/contact-section.tsx"
+      ]
+    },
+    {
+      "name": "useFormHandler",
+      "path": "lib/forms/use-form-handler.ts",
+      "usedBy": [
+        "Client components for form state management"
+      ]
+    }
+  ],
+  "authPatterns": [
+    {
+      "mechanism": "Cookie-based Session Token (HMAC-SHA256)",
+      "paths": [
+        "/api/admin/*",
+        "/api/inquiries (GET)",
+        "/api/admin/portfolio"
+      ],
+      "notes": "Token format: base64url(username:expiresAt:signature). Verified with timingSafeEqual(). TTL hardcoded to 12 hours. Stored in httpOnly cookie 'portfolio_admin_session'"
+    },
+    {
+      "mechanism": "Credentials from Environment",
+      "paths": [
+        "login endpoint"
+      ],
+      "notes": "ADMIN_USERNAME, ADMIN_PASSWORD validated on POST /api/admin/login. Secret (ADMIN_SECRET) used for HMAC signing. Defaults to 'admin'/'admin123' if env not set"
+    },
+    {
+      "mechanism": "Public Access (No Auth)",
+      "paths": [
+        "/api/inquiries (POST)",
+        "/api/public/portfolio (GET)",
+        "/api/resume/generate (POST)"
+      ],
+      "notes": "No authentication required. Input validation via Zod schemas only"
+    },
+    {
+      "mechanism": "Middleware Headers Only",
+      "paths": [
+        "middleware.ts"
+      ],
+      "notes": "Sets x-pathname, x-timestamp headers and security headers (X-Content-Type-Options, X-Frame-Options, X-XSS-Protection). No auth enforcement at middleware level"
+    }
+  ],
+  "externalIntegrations": [
+    {
+      "service": "Resend Email API",
+      "where": "lib/actions/send-contact-email.ts, lib/aiAgent.ts (potential)",
+      "notes": "RESEND_API_KEY required. Sends admin email (ADMIN_EMAIL) with contact form data + user confirmation email. From: RESEND_FROM_EMAIL. replyTo: user email"
+    },
+    {
+      "service": "Anthropic Claude API",
+      "where": "lib/aiAgent.ts",
+      "notes": "ANTHROPIC_API_KEY required. Model: claude-3-5-sonnet-20241022. Used for: portfolio analysis, LaTeX resume generation, cold email drafting, resume tailoring. JSON parsing from Claude responses"
+    },
+    {
+      "service": "Local File System",
+      "where": "lib/portfolio-store.ts",
+      "notes": "Persists data to /data/portfolio.json and /data/inquiries.json. Creates directory if missing. Safe JSON parsing with fallback to defaults"
+    }
+  ],
+  "risksOrGaps": [
+    "CRITICAL: Default admin credentials (admin/admin123) if env vars not set",
+    "CRITICAL: /api/resume/generate is public and calls Claude - potential abuse/cost overrun with no rate limiting",
+    "HIGH: /api/inquiries POST is public and unprotected - spam risk",
+    "HIGH: File-based storage (/data/*.json) not scalable - no database",
+    "HIGH: Rate limiting in sendContactEmail always returns '127.0.0.1' - ineffective",
+    "HIGH: Session TTL hardcoded to 12 hours - not configurable",
+    "MEDIUM: /api/email/send endpoint directory exists but is empty - incomplete implementation",
+    "MEDIUM: No CSRF protection visible in middleware or route handlers",
+    "MEDIUM: No input sanitization beyond Zod - XSS risk in admin portfolio data",
+    "MEDIUM: Claude API calls have no usage monitoring, quota limits, or error recovery",
+    "MEDIUM: Resend email failures logged but not retried - silent failures",
+    "LOW: Contact form stores inquiries unencrypted in JSON file",
+    "LOW: Portfolio data updates not validated against schema - PUT could corrupt data"
+  ],
+  "quickWins": [
+    "Add rate limiting to /api/resume/generate using Redis or in-memory store keyed by actual client IP (from x-forwarded-for header)",
+    "Require auth token for /api/resume/generate to prevent abuse",
+    "Add honeypot or CAPTCHA to /api/inquiries POST endpoint",
+    "Implement /api/email/send route (directory exists, structure ready)",
+    "Add CSRF token validation in middleware for POST/PUT/DELETE requests",
+    "Create .env.local validation script to enforce required env vars (ADMIN_SECRET, RESEND_API_KEY, ANTHROPIC_API_KEY)",
+    "Store sensitive data (portfolio, inquiries) encrypted or move to database (Supabase, MongoDB)",
+    "Add request logging/monitoring for Claude API calls to track cost and usage",
+    "Implement error boundary in /api/resume/generate to gracefully handle Claude API failures",
+    "Add API response caching for /api/public/portfolio to avoid file I/O on every request"
+  ]
+}

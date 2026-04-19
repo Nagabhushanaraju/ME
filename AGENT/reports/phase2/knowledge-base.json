@@ -1,0 +1,278 @@
+{
+  "generatedAt": "2026-04-20",
+  "workspaceRoot": "c:/Portfolio",
+  "appRoot": "c:/Portfolio/ME",
+  "sources": {
+    "phase1Reports": [
+      "ME/AGENT/reports/phase1/architecture-deps.json",
+      "ME/AGENT/reports/phase1/data-layer.json",
+      "ME/AGENT/reports/phase1/api-business-logic.json",
+      "ME/AGENT/reports/phase1/frontend-ui.json",
+      "ME/AGENT/reports/phase1/config-devops.json"
+    ],
+    "docsRead": [
+      "aimemory.md",
+      "CONTEXT.md",
+      "NEXT-STEPS.md",
+      "prd.md",
+      "design.md",
+      "spcl-unique-design.md",
+      "PHASE2-ANIMATIONS.md",
+      "PHASE2-COMPLETE.md",
+      "README-DOCUMENTATION.md",
+      "SESSION-SUMMARY.md",
+      "ME/STAGE3_ARCHITECTURE.md",
+      "ME/PERFORMANCE.md",
+      "ME/TESTING.md",
+      "ME/CONTRIBUTING.md"
+    ]
+  },
+  "project": {
+    "name": "Elite Portfolio",
+    "status": {
+      "overallProgress": "57.1% (12/21)",
+      "phase1": "complete",
+      "phase2": "complete",
+      "phase3": "in-progress",
+      "phase4": "pending",
+      "phase5": "pending",
+      "phase6": "pending",
+      "phase7": "pending"
+    },
+    "tracks": [
+      {
+        "name": "Track 1 (Archived)",
+        "description": "Portfolio Redesign Agent (GitHub branch analysis for improvements)",
+        "status": "archived"
+      },
+      {
+        "name": "Track 2 (Active)",
+        "description": "Premium portfolio site with advanced animations, AI resume generator, and hologram face",
+        "status": "active"
+      }
+    ]
+  },
+  "techStack": {
+    "framework": {
+      "name": "Next.js",
+      "version": "14.2.25",
+      "router": "App Router"
+    },
+    "ui": {
+      "react": "18.3.1",
+      "animation": {
+        "library": "framer-motion",
+        "version": "^11.18.2",
+        "target": "60 FPS"
+      },
+      "styling": {
+        "tailwind": "^3.4.17",
+        "themes": "CSS variables + ThemeProvider"
+      }
+    },
+    "backend": {
+      "api": "Next.js Route Handlers (app/api)",
+      "validation": "zod ^4.3.6",
+      "email": "resend ^6.12.0",
+      "ai": "@anthropic-ai/sdk ^0.90.0"
+    },
+    "testing": {
+      "unit": "jest",
+      "e2e": "playwright",
+      "ciChecks": ["Lighthouse CI", "axe (a11y)"]
+    },
+    "deployment": {
+      "target": "Vercel",
+      "ci": "GitHub Actions"
+    }
+  },
+  "architecture": {
+    "entryPoints": [
+      "ME/app/layout.tsx",
+      "ME/app/template.tsx",
+      "ME/app/page.tsx",
+      "ME/app/(portfolio)/layout.tsx",
+      "ME/middleware.ts"
+    ],
+    "moduleAreas": {
+      "app": "Routes, layouts, API handlers",
+      "components": "UI components (layout/sections/ui/effects/forms/admin/providers)",
+      "lib": "Business logic, AI hub, auth, stores, themes, animation helpers",
+      "data": "JSON content storage",
+      "tests": "unit + e2e"
+    },
+    "criticalModuleBoundaries": [
+      {
+        "rule": "All Claude/AI calls go through lib/aiAgent.ts",
+        "why": "Type-safe parsing, centralized error handling, predictable API usage"
+      },
+      {
+        "rule": "Animations are centralized in lib/animations with barrel export",
+        "why": "Consistency + performance tuning in one place"
+      }
+    ]
+  },
+  "dataLayer": {
+    "persistence": {
+      "kind": "file",
+      "paths": ["ME/data/portfolio.json", "ME/data/inquiries.json"],
+      "notes": "Filesystem JSON read/write in lib/portfolio-store.ts with safe parsing and defaults"
+    },
+    "models": {
+      "types": "ME/lib/portfolio-types.ts",
+      "validation": "ME/lib/forms/contact-schema.ts"
+    },
+    "keyFlows": [
+      {
+        "name": "Public portfolio read",
+        "from": "ME/data/portfolio.json",
+        "via": "ME/app/api/public/portfolio/route.ts",
+        "to": "frontend fetch/render"
+      },
+      {
+        "name": "Admin portfolio edit",
+        "from": "admin UI",
+        "via": "ME/app/api/admin/portfolio/route.ts",
+        "to": "ME/data/portfolio.json (write)"
+      },
+      {
+        "name": "Inquiries",
+        "from": "ME/app/api/inquiries/route.ts",
+        "to": "ME/data/inquiries.json"
+      }
+    ]
+  },
+  "api": {
+    "auth": {
+      "mechanism": "HMAC-signed cookie session token",
+      "cookie": "portfolio_admin_session",
+      "source": "ME/lib/auth.ts",
+      "notes": "Default admin credentials if env not set is a security risk"
+    },
+    "endpoints": [
+      { "route": "/api/public/portfolio", "methods": ["GET"], "auth": "public" },
+      { "route": "/api/admin/login", "methods": ["POST"], "auth": "public" },
+      { "route": "/api/admin/logout", "methods": ["POST"], "auth": "public" },
+      { "route": "/api/admin/portfolio", "methods": ["GET", "PUT"], "auth": "protected" },
+      { "route": "/api/inquiries", "methods": ["POST", "GET"], "auth": "mixed" },
+      { "route": "/api/resume/generate", "methods": ["POST", "GET"], "auth": "public" }
+    ],
+    "externalIntegrations": [
+      { "service": "Anthropic Claude", "env": "ANTHROPIC_API_KEY" },
+      { "service": "Resend", "env": "RESEND_API_KEY" }
+    ]
+  },
+  "frontend": {
+    "routes": {
+      "main": ["/", "/animations-showcase", "/resume-generator"],
+      "portfolioGroup": ["/about", "/projects", "/experience", "/blog", "/contact"],
+      "admin": ["/admin", "/admin/login", "/admin/logout"]
+    },
+    "styling": {
+      "approach": "Tailwind + CSS variables (theme tokens)",
+      "themes": ["light", "medium", "dark"],
+      "keyFiles": [
+        "ME/app/globals.css",
+        "ME/tailwind.config.ts",
+        "ME/components/providers/theme-provider.tsx",
+        "ME/lib/themes.ts"
+      ]
+    },
+    "animationSystem": {
+      "library": "framer-motion",
+      "presets": "ME/lib/motion.ts",
+      "phase2Components": "ME/lib/animations/*",
+      "showcase": "ME/app/animations-showcase/page.tsx"
+    }
+  },
+  "devops": {
+    "env": {
+      "exampleFile": "ME/.env.example",
+      "keyVars": [
+        "ANTHROPIC_API_KEY",
+        "RESEND_API_KEY",
+        "ADMIN_USERNAME",
+        "ADMIN_PASSWORD",
+        "ADMIN_SECRET",
+        "ADMIN_EMAIL",
+        "NEXT_PUBLIC_SITE_URL"
+      ]
+    },
+    "tests": {
+      "jest": "ME/jest.config.js",
+      "playwright": "ME/playwright.config.ts"
+    },
+    "knownMismatch": [
+      "ME/TESTING.md suggests scripts (type-check, test:coverage, a11y, lighthouse) but ME/package.json may not define all of them.",
+      "Docs say 'No npm build' in places, while ME/PERFORMANCE.md and ME/TESTING.md describe build-based audits. Treat as a workflow constraint for agent sessions, not as a product constraint."
+    ]
+  },
+  "requirements": {
+    "nonNegotiables": [
+      "Premium animations (glass, liquid glass, skeuomorphism, scroll, bubble/popup, touch)",
+      "3D hologram face via MediaPipe face mesh converted to geometric shapes",
+      "Reactive/interactive background",
+      "Theme system: modes (light/medium/dark) + multiple variants per mode with 3-dot menu + tree-like grouping",
+      "AI resume generator: analyze + generate LaTeX resume + PDF + tailored cold email workflow",
+      "Performance: 60 FPS animation target + Lighthouse 90+",
+      "Accessibility: WCAG 2.1 AA (target a11y score 100)"
+    ],
+    "phase3HologramFace": {
+      "deliverables": [
+        "MediaPipe Face Mesh setup (468 landmarks)",
+        "Landmark→shapes conversion (circles/triangles/polygons/paths)",
+        "Animated reconstruction loop (shape morphing)",
+        "Interactive controls (rotate, zoom, pan, presets)"
+      ],
+      "plannedCodeLocations": [
+        "ME/lib/hologram/face-detector.ts",
+        "ME/lib/hologram/types.ts",
+        "ME/lib/hologram/landmark-converter.ts",
+        "ME/lib/hologram/shape-renderer.tsx",
+        "ME/lib/hologram/controls.tsx"
+      ]
+    },
+    "phase4Themes": {
+      "variants": {
+        "light": 5,
+        "medium": 2,
+        "dark": 1
+      },
+      "ui": "3-dot variant switcher with tree-like grouping",
+      "storage": ["localStorage", "URL params"]
+    },
+    "phase5Resume": {
+      "coreFlow": "Company/job requirements → Claude analysis → tailored resume LaTeX → PDF + cold email",
+      "templates": ["modern", "minimal", "creative"],
+      "plannedApi": ["/api/resume/generate", "/api/email/cold-draft (planned)"]
+    }
+  },
+  "constraints": {
+    "performance": {
+      "lighthouse": {"performance": ">=90", "accessibility": "100", "bestPractices": "100", "seo": "100"},
+      "coreWebVitals": {"lcp": "<2.5s", "fid": "<100ms", "cls": "<0.1"}
+    },
+    "engineering": [
+      "TypeScript strict, avoid any",
+      "Respect prefers-reduced-motion",
+      "Keep components reasonably sized; extract hooks/utilities",
+      "Do not bypass lib/aiAgent.ts for Claude calls"
+    ]
+  },
+  "risks": [
+    "Security: default admin credentials if env vars missing",
+    "Cost/abuse: /api/resume/generate is public and calls Claude without rate limiting",
+    "Spam: /api/inquiries POST is public",
+    "Reliability: file-based JSON writes can race/corrupt under concurrency",
+    "CI drift: workflow references scripts not present in package.json"
+  ],
+  "openQuestions": [
+    "Phase 3: Use SVG vs Canvas for hologram rendering (docs recommend SVG)",
+    "Phase 3: 2D shapes + CSS 3D transforms vs true 3D rendering",
+    "Phase 5: PDF generation approach (server-side vs client-side)"
+  ],
+  "nextActions": [
+    "Confirm/restore the missing Phase 3 dependency graph section (your prompt is truncated) so implementation ordering can be enforced exactly.",
+    "Start Phase 3 by adding MediaPipe dependency + lib/hologram scaffolding + a demo route for validation."
+  ]
+}

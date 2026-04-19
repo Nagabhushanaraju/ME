@@ -43,7 +43,7 @@ export function useScrollAnimation(config: ScrollAnimationConfig = {}): ScrollAn
 
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: offset as [string, string]
+    offset: (offset || ["start end", "end start"]) as any
   })
 
   // Track visibility changes

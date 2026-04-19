@@ -18,8 +18,16 @@ export const pageEnterVariantsSlower = {
 }
 
 export const modalEnterVariants = {
-  backdrop: modalBackdrop,
-  panel: modalPanel
+  backdrop: {
+    initial: modalBackdrop.hidden,
+    animate: modalBackdrop.visible,
+    exit: modalBackdrop.exit,
+  },
+  panel: {
+    initial: modalPanel.hidden,
+    animate: modalPanel.visible,
+    exit: modalPanel.exit,
+  }
 }
 
 export const tabTransitionVariants = {

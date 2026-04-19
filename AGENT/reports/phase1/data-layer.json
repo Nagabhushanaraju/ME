@@ -1,0 +1,172 @@
+{
+  "agent": "data-layer",
+  "persistence": {
+    "kind": "file",
+    "details": "JSON files stored on filesystem (data/portfolio.json, data/inquiries.json) using Node.js fs API with ensureDataDir() directory creation and safe JSON parsing with fallback to defaults"
+  },
+  "models": [
+    {
+      "name": "PortfolioData",
+      "definedIn": "lib/portfolio-types.ts",
+      "notes": "Root aggregate containing owner, projects, certificates, goals, education, channels, visitorContact, updatedAt"
+    },
+    {
+      "name": "ProjectItem",
+      "definedIn": "lib/portfolio-types.ts",
+      "notes": "id, title, description, ytDemoUrl, tags"
+    },
+    {
+      "name": "CertificateItem",
+      "definedIn": "lib/portfolio-types.ts",
+      "notes": "id, title, issuer, date, credentialUrl, previewImage"
+    },
+    {
+      "name": "EducationItem",
+      "definedIn": "lib/portfolio-types.ts",
+      "notes": "id, label, institution, website, location, years"
+    },
+    {
+      "name": "ChannelItem",
+      "definedIn": "lib/portfolio-types.ts",
+      "notes": "id, name, url, description (social links)"
+    },
+    {
+      "name": "GoalItem",
+      "definedIn": "lib/portfolio-types.ts",
+      "notes": "id, title, description, status: 'planned'|'in-progress'|'completed'"
+    },
+    {
+      "name": "InquiryItem",
+      "definedIn": "lib/portfolio-types.ts",
+      "notes": "id (timestamp-based), name, contact, companyName, purpose, createdAt"
+    },
+    {
+      "name": "ContactFormData",
+      "definedIn": "lib/forms/contact-schema.ts",
+      "notes": "Zod-inferred type: name, email, subject, message, phone (optional), website (honeypot)"
+    }
+  ],
+  "dataSources": [
+    {
+      "path": "data/portfolio.json",
+      "kind": "json",
+      "usedBy": [
+        "lib/portfolio-store.ts",
+        "app/api/public/portfolio/route.ts",
+        "app/api/admin/portfolio/route.ts",
+        "lib/aiAgent.ts"
+      ]
+    },
+    {
+      "path": "data/inquiries.json",
+      "kind": "json",
+      "usedBy": [
+        "lib/portfolio-store.ts",
+        "app/api/inquiries/route.ts",
+        "components/admin/admin-editor.tsx"
+      ]
+    },
+    {
+      "path": "lib/data.ts",
+      "kind": "code-constants",
+      "usedBy": [
+        "lib/aiAgent.ts",
+        "components/sections/hero-section.tsx",
+        "resume generation"
+      ]
+    },
+    {
+      "path": "lib/portfolio-default.ts",
+      "kind": "json",
+      "usedBy": [
+        "lib/portfolio-store.ts (fallback)"
+      ]
+    }
+  ],
+  "dataAccessPatterns": [
+    "getPortfolioData() → filesystem read with JSON parse + merge defaults → returns PortfolioData",
+    "savePortfolioData(data) → merges with defaults, sets updatedAt, writes to portfolio.json",
+    "listInquiries() → filesystem read inquiries.json with fallback to []",
+    "saveInquiry(input) → generates ID from Date.now() + random, prepends to inquiries array, writes file",
+    "sendContactEmail(formData) → Zod validation → rate limit check → Resend API calls (admin + user emails)",
+    "API GET /api/public/portfolio → getPortfolioData() → JSON response (public, no auth)",
+    "API GET /api/admin/portfolio → auth check → getPortfolioData() → JSON response",
+    "API PUT /api/admin/portfolio → auth check → savePortfolioData() + revalidatePath",
+    "API POST /api/inquiries → saveInquiry() → returns InquiryItem",
+    "API GET /api/inquiries → auth check → listInquiries() → JSON response",
+    "Client useEffect → fetch /api/public/portfolio → setState → render (in admin-editor.tsx, portfolio-home.tsx)"
+  ],
+  "schemaOrValidation": [
+    {
+      "tool": "Zod 4.3.6",
+      "where": "lib/forms/contact-schema.ts",
+      "notes": "contactFormSchema with name (2-100 chars, letters/hyphens/apostrophes), email (valid email), subject (5-200 chars), message (20-5000 chars), phone (optional, 10+ digits), website (honeypot, must be empty). Regex validation on all text fields."
+    },
+    {
+      "tool": "Runtime JSON parsing",
+      "where": "lib/portfolio-store.ts::safeJsonParse()",
+      "notes": "try-catch with typed fallback for portfolio.json and inquiries.json. Ensures data is always valid type or defaults."
+    },
+    {
+      "tool": "TypeScript types",
+      "where": "lib/portfolio-types.ts",
+      "notes": "Strong typing for all data models. No weak 'any' types."
+    }
+  ],
+  "dataFlowExamples": [
+    {
+      "from": "data/portfolio.json",
+      "to": "API GET /api/public/portfolio",
+      "notes": "Synchronous filesystem read → JSON parse → HTTP response (no cache)"
+    },
+    {
+      "from": "Contact Form Component",
+      "to": "lib/actions/send-contact-email (server action)",
+      "notes": "Form submission → Zod validation → rate limit check (IP-based, in-memory Map) → Resend email → returnSuccess/error"
+    },
+    {
+      "from": "sendContactEmail (server action)",
+      "to": "app/api/inquiries POST",
+      "notes": "After email sent, saveInquiry() called to write to inquiries.json with timestamp-based ID"
+    },
+    {
+      "from": "Admin panel fetch",
+      "to": "app/api/admin/portfolio + app/api/inquiries",
+      "notes": "useEffect with auth cookie → fetch both endpoints → setState → render admin-editor.tsx with edit forms"
+    },
+    {
+      "from": "Admin PUT /api/admin/portfolio",
+      "to": "data/portfolio.json",
+      "notes": "Request body → savePortfolioData() → merges with defaults → filesystem write → revalidatePath('/') called"
+    },
+    {
+      "from": "lib/data.ts (hardcoded)",
+      "to": "lib/aiAgent.ts",
+      "notes": "Claude API prompt generation uses personalInfo, experience, skills, projects constants for context"
+    }
+  ],
+  "risksOrGaps": [
+    "No database: single inquiries.json file vulnerable to concurrent write corruption; no transactional guarantees",
+    "No API response caching: every GET request reads from disk (N+1 problem for admin panel)",
+    "Rate limiting is volatile: in-memory Map resets on server restart; cannot persist across deployments",
+    "No backup/migration strategy: no versioning, snapshots, or rollback capability",
+    "No audit trail: cannot track who changed what in portfolio data; admin edits are silent overwrites",
+    "Secrets in .env files: ADMIN_SECRET, RESEND_API_KEY, ADMIN_PASSWORD not rotated or vaulted; exposed if .git committed",
+    "No data validation on portfolio.json before merge: malformed JSON falls back to defaults silently",
+    "No concurrent request handling: fs.writeFile can race with other writes on high traffic",
+    "Session tokens use static ADMIN_SECRET: no rotation, reuse same key for all users",
+    "No data sanitization: portfolio.json can contain XSS payloads if manually edited before validation"
+  ],
+  "quickWins": [
+    "Add Zod schema for portfolio.json validation in safeJsonParse() to reject invalid data early",
+    "Wrap getPortfolioData() with unstable_cache() in Next.js to cache for ~60s, reduce disk reads",
+    "Call revalidatePath('/') after savePortfolioData() in admin portfolio PUT endpoint to bust cache",
+    "Move inquiries to SQLite (better-sqlite3) or Supabase for transactional writes + backup",
+    "Implement Redis-based rate limiting instead of in-memory Map (persist across restarts, use IP+session)",
+    "Add data versioning: save timestamped snapshots in data/versions/ before overwriting portfolio.json",
+    "Encrypt secrets in .env using @t3-oss/env-nextjs with validation at startup",
+    "Add middleware to log all admin API calls (who, when, what changed) for audit trail",
+    "Extract hardcoded data/portfolio.json fallback into separate data/ import for easier testing",
+    "Use File Locking or Advisory Locks to prevent concurrent writes to inquiries.json"
+  ]
+}

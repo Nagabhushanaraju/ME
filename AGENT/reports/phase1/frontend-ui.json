@@ -1,0 +1,260 @@
+{
+  "agent": "frontend-ui",
+  "routes": [
+    {
+      "path": "app/page.tsx",
+      "page": "HomePage",
+      "layout": "RootLayout + custom effects",
+      "notes": "Hero section with About, Experience, Projects, Skills, Contact - homepage showcase"
+    },
+    {
+      "path": "app/(portfolio)/layout.tsx",
+      "page": "PortfolioLayout",
+      "layout": "Shared group layout",
+      "notes": "Wraps portfolio routes with Header, SidebarNav, Breadcrumb, effects (ThemeBackground, ParticleField, CursorGlow, ScrollProgress)"
+    },
+    {
+      "path": "app/(portfolio)/about/page.tsx",
+      "page": "AboutPage",
+      "layout": "PortfolioLayout",
+      "notes": "Bio, stats, skills section - uses Reveal component for animations"
+    },
+    {
+      "path": "app/(portfolio)/blog/page.tsx",
+      "page": "BlogPage",
+      "layout": "PortfolioLayout",
+      "notes": "Blog listing or detail"
+    },
+    {
+      "path": "app/(portfolio)/contact/page.tsx",
+      "page": "ContactPage",
+      "layout": "PortfolioLayout",
+      "notes": "Contact form section"
+    },
+    {
+      "path": "app/(portfolio)/experience/page.tsx",
+      "page": "ExperiencePage",
+      "layout": "PortfolioLayout",
+      "notes": "Work experience timeline"
+    },
+    {
+      "path": "app/(portfolio)/projects/page.tsx",
+      "page": "ProjectsPage",
+      "layout": "PortfolioLayout",
+      "notes": "Project showcase with modals"
+    },
+    {
+      "path": "app/admin/page.tsx",
+      "page": "AdminPage",
+      "layout": "Protected (redirects to /admin/login if unauthorized)",
+      "notes": "Admin content editor - uses session token validation via isServerAuthorized()"
+    },
+    {
+      "path": "app/admin/login/page.tsx",
+      "page": "AdminLoginPage",
+      "layout": "Unprotected login",
+      "notes": "Admin authentication via HMAC-signed session tokens"
+    },
+    {
+      "path": "app/admin/logout/page.tsx",
+      "page": "AdminLogoutPage",
+      "layout": "Logout handler",
+      "notes": "Session cleanup route"
+    },
+    {
+      "path": "app/animations-showcase/page.tsx",
+      "page": "AnimationsShowcasePage",
+      "layout": "Utility page",
+      "notes": "Animation library preview"
+    },
+    {
+      "path": "app/certificates/page.tsx",
+      "page": "CertificatesPage",
+      "layout": "Utility page",
+      "notes": "Certification showcase with carousel"
+    },
+    {
+      "path": "app/channels/page.tsx",
+      "page": "ChannelsPage",
+      "layout": "Utility page",
+      "notes": "Social media/external links page"
+    },
+    {
+      "path": "app/education/page.tsx",
+      "page": "EducationPage",
+      "layout": "Utility page",
+      "notes": "Educational background/institutions"
+    },
+    {
+      "path": "app/goals/page.tsx",
+      "page": "GoalsPage",
+      "layout": "Utility page",
+      "notes": "Professional goals/roadmap"
+    },
+    {
+      "path": "app/resume-generator/page.tsx",
+      "page": "ResumeGeneratorPage",
+      "layout": "Utility page",
+      "notes": "Dynamic resume building tool"
+    }
+  ],
+  "componentCatalog": [
+    {
+      "group": "layout",
+      "paths": [
+        "components/layout/header.tsx",
+        "components/layout/footer.tsx",
+        "components/layout/sidebar-nav.tsx",
+        "components/layout/breadcrumb.tsx",
+        "components/layout/error-boundary.tsx",
+        "components/layout/page-transition.tsx"
+      ],
+      "notes": "Shared structural components; page-transition wraps content with Framer Motion animations"
+    },
+    {
+      "group": "sections",
+      "paths": [
+        "components/sections/hero-section.tsx",
+        "components/sections/about-section.tsx",
+        "components/sections/experience-section.tsx",
+        "components/sections/projects-section.tsx",
+        "components/sections/skills-section.tsx",
+        "components/sections/contact-section.tsx"
+      ],
+      "notes": "Full-page content sections using framer-motion scroll hooks (useScroll, useTransform) for parallax/animations"
+    },
+    {
+      "group": "ui",
+      "paths": [
+        "components/ui/magnetic-button.tsx",
+        "components/ui/reveal.tsx",
+        "components/ui/toast-system.tsx",
+        "components/ui/loading-spinner.tsx",
+        "components/ui/skeleton-loader.tsx",
+        "components/ui/theme-switcher.tsx",
+        "components/ui/skip-link.tsx",
+        "components/ui/project-modal.tsx"
+      ],
+      "notes": "Reusable UI primitives; magnetic-button has ripple effect, toast-system uses React Context, reveal handles animated reveals"
+    },
+    {
+      "group": "effects",
+      "paths": [
+        "components/effects/cursor-glow.tsx",
+        "components/effects/particle-field.tsx",
+        "components/effects/scroll-progress.tsx",
+        "components/effects/theme-background.tsx"
+      ],
+      "notes": "Visual enhancements using Framer Motion; cursor-glow tracks mouse (responsive design), particle-field is animated background, scroll-progress shows section progress"
+    },
+    {
+      "group": "portfolio",
+      "paths": [
+        "components/portfolio/certificate-carousel.tsx",
+        "components/portfolio/geometric-avatar.tsx",
+        "components/portfolio/coming-soon.tsx",
+        "components/portfolio/portfolio-home.tsx"
+      ],
+      "notes": "Portfolio-specific visual components; geometric-avatar is likely SVG-based animated element"
+    },
+    {
+      "group": "forms",
+      "paths": [
+        "components/forms/input-field.tsx",
+        "components/forms/textarea-field.tsx"
+      ],
+      "notes": "Form primitives; minimal validation seen in current codebase"
+    },
+    {
+      "group": "admin",
+      "paths": [
+        "components/admin/admin-editor.tsx"
+      ],
+      "notes": "Content management interface; manages portfolio data, inquiries, and updates via API"
+    },
+    {
+      "group": "providers",
+      "paths": [
+        "components/providers/theme-provider.tsx"
+      ],
+      "notes": "React Context provider for theme state (light/medium/dark); persists to localStorage, manages theme transitions"
+    }
+  ],
+  "stateManagement": [
+    {
+      "tool": "React Context (ThemeProvider)",
+      "where": "components/providers/theme-provider.tsx + app/layout.tsx",
+      "notes": "Global theme state with cycleTheme() and setTheme() actions; persists via localStorage with key 'elite-portfolio-theme'; triggers page transitions on theme change"
+    },
+    {
+      "tool": "React useState (component-local)",
+      "where": "components/**/*.tsx (ui, sections, admin)",
+      "notes": "Local state for UI interactions (ripples in magnetic-button, toasts, mounted flags, form inputs, admin data cache)"
+    },
+    {
+      "tool": "React Context (ToastProvider)",
+      "where": "components/ui/toast-system.tsx",
+      "notes": "Toast notification system using Context + useState for managing toast queue and callbacks"
+    },
+    {
+      "tool": "File-based store (portfolio-store.ts)",
+      "where": "lib/portfolio-store.ts (reads/writes data/portfolio.json)",
+      "notes": "Server-side data persistence; getPortfolioData() and savePortfolioData() handle JSON serialization with fallbacks"
+    },
+    {
+      "tool": "Session tokens (auth.ts)",
+      "where": "lib/auth.ts",
+      "notes": "HMAC-signed session tokens stored in cookies; creates 12-hour sessions with createSessionToken() and verifySessionToken()"
+    },
+    {
+      "tool": "Static data (lib/data.ts)",
+      "where": "lib/data.ts",
+      "notes": "Exported constants: personalInfo, experience, skills, projects, education, certificates, goals, channels"
+    }
+  ],
+  "styling": {
+    "approach": "Tailwind CSS with CSS custom properties (variables) for thematic colors; theme-aware design via data-theme attribute",
+    "keyFiles": [
+      "app/globals.css",
+      "tailwind.config.ts",
+      "lib/themes.ts",
+      "components/providers/theme-provider.tsx"
+    ],
+    "notes": "Three theme modes (light, medium, dark) defined as CSS variables; Tailwind extends with custom colors (bg, surface, text, muted, line, accent, accent-2, glow) and animations (float, shimmer, gradient, pulse-glow). Box-shadows include aura, aura-lg, card, glass effects. Border-radius defaults to 2xl/3xl/4xl. Google Fonts: Space Grotesk (heading), Sora (body). CSS reset includes smooth scroll behavior, box-sizing: border-box."
+  },
+  "animation": {
+    "approach": "Framer Motion (v11.18.2) as primary animation library; motion presets in lib/motion.ts for consistent easing and timing; theme-aware duration/offset configurations; scroll-driven animations via useScroll + useTransform",
+    "keyFiles": [
+      "lib/motion.ts",
+      "lib/hooks/use-animation-config.ts",
+      "lib/hooks/use-scroll-animation.ts",
+      "components/effects/**",
+      "components/ui/magnetic-button.tsx (spring physics)"
+    ],
+    "notes": "Core presets: staggerContainer (0.09s children stagger, 0.16s delay), staggerItem (opacity, y, scale, blur in/out), fadeInUp, scaleIn. Theme-specific offsets: light (20px), medium (36px), dark (56px). Durations: light (0.55s), medium (0.7s), dark (0.9s). Hover transforms theme-aware. Spring physics for magnetic effects (stiffness 150, damping 15-20). Page transitions use AnimatePresence overlay with backdrop-blur. Cursor glow follows mouse with spring interpolation. Reduced motion support via prefersReducedMotion() utility."
+  },
+  "risksOrGaps": [
+    "No dedicated state management library (Zustand/Recoil) - Context + useState may not scale for complex admin/data flows",
+    "Form validation framework not fully utilized - zod in dependencies but unclear widespread adoption",
+    "Error handling/recovery patterns inconsistent across API routes; e.g., admin-editor catches but has minimal user feedback",
+    "Admin authentication basic (env-based credentials, HMAC tokens only, no 2FA or rate limiting)",
+    "Toast/notification system uses Context - may cause re-renders on every toast action",
+    "No loading states on navigation between pages in portfolio group",
+    "API error responses may not have consistent error schema or status codes documented",
+    "Mobile responsiveness: cursor-glow disabled on touch devices, but some animations may not adapt well to small screens",
+    "No analytics/tracking integration visible",
+    "Accessibility: limited ARIA labels, skip-link exists but may not cover all interactive elements"
+  ],
+  "quickWins": [
+    "Migrate admin state to Zustand store to reduce re-renders and improve admin-editor performance",
+    "Create higher-order hook useFormHandling(schema) wrapping zod validation for consistent form behavior",
+    "Extract animation timing configs into a theme-aware hook (already partially done with use-animation-config.ts)",
+    "Add ErrorBoundary wrapper around sections to gracefully handle rendering failures",
+    "Implement loading skeleton UI during route transitions within (portfolio) group",
+    "Create a storybook-style component showcase for all UI primitives and effects",
+    "Add rate limiting and CSRF tokens to admin login endpoint",
+    "Implement retry logic in admin data fetch with exponential backoff",
+    "Add meta descriptions/og tags dynamically for each portfolio page for SEO",
+    "Create CSS-in-JS utility (clsx/classnames) presets for common card/glass styles to reduce boilerplate"
+  ]
+}

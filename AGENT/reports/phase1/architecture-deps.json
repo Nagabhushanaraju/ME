@@ -1,0 +1,248 @@
+{
+  "agent": "architecture-deps",
+  "projectType": "Next.js 14 SSR/SSG Portfolio with AI Integration",
+  "entryPoints": [
+    {
+      "path": "ME/app/layout.tsx",
+      "role": "Root layout with theme/toast providers, metadata, Google fonts (Space_Grotesk, Sora)"
+    },
+    {
+      "path": "ME/app/template.tsx",
+      "role": "Page transition wrapper using framer-motion animations"
+    },
+    {
+      "path": "ME/app/page.tsx",
+      "role": "Homepage - renders hero, about, experience, projects, skills, contact sections with effects"
+    },
+    {
+      "path": "ME/middleware.ts",
+      "role": "Global middleware - request logging, security headers (X-Content-Type-Options, X-Frame-Options, XSS-Protection)"
+    },
+    {
+      "path": "ME/app/(portfolio)/layout.tsx",
+      "role": "Portfolio segment layout for nested portfolio pages"
+    },
+    {
+      "path": "ME/app/admin/page.tsx",
+      "role": "Admin dashboard entry point"
+    }
+  ],
+  "moduleBoundaries": [
+    {
+      "area": "app",
+      "notes": "Next.js 14 App Router with pages, layouts, templates, middleware. Routes: /portfolio/*, /admin/*, /api/*, /animations-showcase, /certificates, /channels, /education, /goals, /resume-generator, /sitemap.ts",
+      "keyPaths": [
+        "ME/app/layout.tsx",
+        "ME/app/(portfolio)/layout.tsx",
+        "ME/app/api/admin/",
+        "ME/app/api/email/send/",
+        "ME/app/api/inquiries/",
+        "ME/app/api/public/",
+        "ME/app/api/resume/"
+      ]
+    },
+    {
+      "area": "components",
+      "notes": "Reusable UI with subfolders: admin (editor), effects (cursor-glow, particle-field, scroll-progress, theme-background), forms (input-field, textarea-field), layout (breadcrumb, error-boundary, footer, header, page-transition, sidebar-nav), portfolio (certificate-carousel, coming-soon, geometric-avatar, portfolio-home), providers (theme-provider), sections (about, contact, experience, hero, projects, skills), ui (loading-spinner, magnetic-button, project-modal, reveal, skeleton-loader, skip-link, theme-switcher, toast-system)",
+      "keyPaths": [
+        "ME/components/providers/theme-provider.tsx",
+        "ME/components/effects/",
+        "ME/components/sections/",
+        "ME/components/ui/toast-system.tsx"
+      ]
+    },
+    {
+      "area": "lib",
+      "notes": "Utilities and business logic: aiAgent.ts (Anthropic Claude integration), auth.ts, data.ts, motion.ts (framer-motion helpers), portfolio-store.ts, portfolio-types.ts, themes.ts, video.ts. Subfolders: actions/, animations/, forms/, hooks/, latex/, utils/",
+      "keyPaths": [
+        "ME/lib/aiAgent.ts",
+        "ME/lib/motion.ts",
+        "ME/lib/themes.ts",
+        "ME/lib/portfolio-store.ts",
+        "ME/lib/portfolio-types.ts"
+      ]
+    },
+    {
+      "area": "data",
+      "notes": "Static portfolio data in JSON structure. Single file: portfolio.json",
+      "keyPaths": [
+        "ME/data/portfolio.json"
+      ]
+    },
+    {
+      "area": "tests",
+      "notes": "Test infrastructure (e2e, unit directories present but details not shown)",
+      "keyPaths": [
+        "ME/tests/e2e/",
+        "ME/tests/unit/"
+      ]
+    },
+    {
+      "area": "config",
+      "notes": "Build & dev configuration files at root",
+      "keyPaths": [
+        "ME/next.config.mjs",
+        "ME/tsconfig.json",
+        "ME/tailwind.config.ts",
+        "ME/postcss.config.js",
+        "ME/jest.config.js",
+        "ME/playwright.config.ts"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@anthropic-ai/sdk",
+      "version": "^0.90.0",
+      "type": "dep",
+      "role": "Claude AI integration for portfolio analysis, resume generation, cold email drafting"
+    },
+    {
+      "name": "next",
+      "version": "14.2.25",
+      "type": "dep",
+      "role": "Core framework - App Router, API routes, middleware, SSR/SSG"
+    },
+    {
+      "name": "react",
+      "version": "18.3.1",
+      "type": "dep",
+      "role": "UI library"
+    },
+    {
+      "name": "react-dom",
+      "version": "18.3.1",
+      "type": "dep",
+      "role": "React DOM rendering"
+    },
+    {
+      "name": "framer-motion",
+      "version": "^11.18.2",
+      "type": "dep",
+      "role": "Animation library for transitions, effects, interactive components"
+    },
+    {
+      "name": "tailwindcss",
+      "version": "^3.4.17",
+      "type": "devDep",
+      "role": "Utility-first CSS framework for styling"
+    },
+    {
+      "name": "typescript",
+      "version": "^5.8.2",
+      "type": "devDep",
+      "role": "Static type checking, strict mode enabled"
+    },
+    {
+      "name": "lucide-react",
+      "version": "^0.483.0",
+      "type": "dep",
+      "role": "Icon library for React"
+    },
+    {
+      "name": "resend",
+      "version": "^6.12.0",
+      "type": "dep",
+      "role": "Email delivery service integration"
+    },
+    {
+      "name": "zod",
+      "version": "^4.3.6",
+      "type": "dep",
+      "role": "TypeScript-first schema validation"
+    },
+    {
+      "name": "clsx",
+      "version": "^2.1.1",
+      "type": "dep",
+      "role": "Utility for conditional className composition"
+    },
+    {
+      "name": "@types/react",
+      "version": "^18.3.19",
+      "type": "devDep",
+      "role": "React type definitions"
+    },
+    {
+      "name": "@types/react-dom",
+      "version": "^18.3.5",
+      "type": "devDep",
+      "role": "React DOM type definitions"
+    },
+    {
+      "name": "@types/node",
+      "version": "^20.17.23",
+      "type": "devDep",
+      "role": "Node.js type definitions"
+    },
+    {
+      "name": "eslint",
+      "version": "^8.57.1",
+      "type": "devDep",
+      "role": "Linting"
+    },
+    {
+      "name": "eslint-config-next",
+      "version": "14.2.25",
+      "type": "devDep",
+      "role": "Next.js ESLint preset"
+    },
+    {
+      "name": "autoprefixer",
+      "version": "^10.4.21",
+      "type": "devDep",
+      "role": "PostCSS plugin for vendor prefixes"
+    },
+    {
+      "name": "postcss",
+      "version": "^8.5.3",
+      "type": "devDep",
+      "role": "CSS processing"
+    }
+  ],
+  "notableConfigs": [
+    {
+      "path": "ME/tsconfig.json",
+      "notes": "TypeScript: ES2017 target, ESM module resolution (bundler), strict mode enabled, path alias @/* -> ./, jsx preserve mode, plugins: next"
+    },
+    {
+      "path": "ME/next.config.mjs",
+      "notes": "Next.js: reactStrictMode + swcMinify enabled, image optimization (avif/webp), security headers (nosniff, sameorigin, xss-protection), env validation"
+    },
+    {
+      "path": "ME/tailwind.config.ts",
+      "notes": "Tailwind CSS configuration (TypeScript variant)"
+    },
+    {
+      "path": "ME/jest.config.js",
+      "notes": "Jest test runner configured"
+    },
+    {
+      "path": "ME/playwright.config.ts",
+      "notes": "E2E test runner configured (Playwright)"
+    },
+    {
+      "path": "ME/middleware.ts",
+      "notes": "Adds request context headers (pathname, timestamp), dev logging, security headers on response, matcher excludes Next.js internals"
+    }
+  ],
+  "risksOrGaps": [
+    "No env schema validation (.env.example missing) - NEXT_PUBLIC_SITE_URL hardcoded fallback",
+    "No error boundary documented at route level beyond component-level error-boundary.tsx",
+    "AI integration (@anthropic-ai/sdk) requires API key management - no visible secrets vault reference",
+    "Email (resend) and inquiries endpoints lack documented authentication/rate limiting",
+    "Test coverage unknown - jest.config.js and playwright.config.ts exist but no visible test files in overview",
+    "No monorepo/workspace structure - single Next.js app only",
+    "Framer-motion animations throughout but no performance budget or code-splitting strategy documented",
+    "Admin routes present but no visible auth gate enforcement outside login folder"
+  ],
+  "quickWins": [
+    "Add .env.example for all required public/private env vars",
+    "Document login auth flow and enforce middleware.ts protection on /admin/* routes",
+    "Create shared tsconfig.json base path doc or README explaining @/* alias convention",
+    "Add simple test suite stubs in tests/unit/ and tests/e2e/ to prove coverage",
+    "Extract animation constants to lib/animations/ for reuse and performance profiling",
+    "Document resend email templates and inquiries schema (Zod types available)",
+    "Add performance metrics comment in next.config.mjs explaining swcMinify and image format choices"
+  ]
+}

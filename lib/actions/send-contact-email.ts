@@ -55,7 +55,7 @@ export async function sendContactEmail(formData: unknown): Promise<{ success: bo
 
     if (!validationResult.success) {
       const errors = validationResult.error.issues
-        .map((e) => `${e.path[0]}: ${e.message}`)
+        .map((e) => `${String(e.path[0])}: ${e.message}`)
         .join(", ")
 
       return {
